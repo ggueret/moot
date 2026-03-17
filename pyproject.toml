@@ -1,0 +1,79 @@
+[project]
+name = "moot"
+version = "0.0.1"
+description = "Structured debate for LLMs. A composable framework that orchestrates adversarial deliberation between language models."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE*"]
+requires-python = ">=3.11"
+authors = [
+    { name = "Geoffrey Guéret", email = "ggueret@users.noreply.github.com" },
+]
+keywords = ["llm", "debate", "adversarial", "deliberation", "multi-agent", "consensus"]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Typing :: Typed",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ggueret/moot"
+Repository = "https://github.com/ggueret/moot.git"
+Documentation = "https://github.com/ggueret/moot"
+Issues = "https://github.com/ggueret/moot/issues"
+Changelog = "https://github.com/ggueret/moot/blob/main/CHANGELOG.md"
+
+[build-system]
+requires = ["uv_build>=0.9.18,<0.10.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.19.1",
+    "pytest>=9.0.2",
+    "pytest-cov>=7.0.0",
+    "ruff>=0.15.6",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+cache-dir = ".cache/ruff"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF"]
+ignore = ["E501"]
+fixable = ["ALL"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["moot"]
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+docstring-code-format = true
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src", "tests"]
+strict = true
+show_error_codes = true
+cache_dir = ".cache/mypy"
+
+[[tool.mypy.overrides]]
+module = "tests.*"
+disallow_untyped_defs = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-v"
+cache_dir = ".cache/pytest"

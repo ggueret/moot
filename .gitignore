@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+
+# Virtual environment
+.venv/
+
+# Tool caches (pytest, mypy, ruff)
+.cache/
+
+# Coverage
+.coverage
+htmlcov/
+
+# Secrets
+.env
+.env.*
+
+# Review artifacts
+.full-review/
