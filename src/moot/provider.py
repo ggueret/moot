@@ -9,16 +9,15 @@ from typing import Protocol, runtime_checkable
 class Provider(Protocol):
     """Interface that LLM backends must implement.
 
-    Built-in providers (planned): ``OpenAIProvider``, ``AnthropicProvider``,
-    ``GoogleProvider``, ``OpenRouterProvider``, ``OllamaProvider``.
+    Built-in providers: ``OpenAIProvider``, ``AnthropicProvider``.
 
     Example::
 
-        class MyProvider(Provider):
-            def complete(self, prompt: str, model: str) -> str:
-                return my_api_call(prompt, model)
+        class MyProvider:
+            async def complete(self, prompt: str, model: str) -> str:
+                return await my_api_call(prompt, model)
     """
 
-    def complete(self, prompt: str, model: str) -> str:
+    async def complete(self, prompt: str, model: str) -> str:
         """Send a prompt to a model and return the completion text."""
         ...
