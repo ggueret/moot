@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 try:
-    from openai import AsyncOpenAI
+    from openai import AsyncOpenAI  # type: ignore[import-not-found]
 except ImportError:
-    AsyncOpenAI = None  # type: ignore[assignment,misc]
+    AsyncOpenAI = None
 
 
 class OpenAIProvider:

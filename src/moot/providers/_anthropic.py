@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 try:
-    from anthropic import AsyncAnthropic
+    from anthropic import AsyncAnthropic  # type: ignore[import-not-found]
 except ImportError:
-    AsyncAnthropic = None  # type: ignore[assignment,misc]
+    AsyncAnthropic = None
 
 
 class AnthropicProvider:
@@ -35,4 +35,4 @@ class AnthropicProvider:
             max_tokens=self._max_tokens,
             messages=[{"role": "user", "content": prompt}],
         )
-        return response.content[0].text
+        return str(response.content[0].text)

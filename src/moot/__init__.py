@@ -11,7 +11,7 @@ from moot.phases import (
 )
 from moot.protocol import Phase, Protocol
 from moot.provider import Provider
-from moot.session import Session
+from moot.session import Session, deliberate_sync
 
 __all__ = [
     "Blind",
@@ -28,4 +28,5 @@ __all__ = [
     "Round",
     "Session",
     "Verdict",
+    "deliberate_sync",
 ]

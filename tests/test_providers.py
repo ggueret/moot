@@ -48,13 +48,13 @@ class TestOpenAIProvider:
         import moot.providers._openai as _mod
         from moot.providers._openai import OpenAIProvider as _OP
 
-        original = _mod.AsyncOpenAI
+        original = _mod.AsyncOpenAI  # type: ignore[attr-defined]
         try:
-            _mod.AsyncOpenAI = None  # type: ignore[assignment]
+            _mod.AsyncOpenAI = None  # type: ignore[attr-defined]
             with pytest.raises(ImportError):
                 _OP(api_key="test")
         finally:
-            _mod.AsyncOpenAI = original
+            _mod.AsyncOpenAI = original  # type: ignore[attr-defined]
 
 
 class TestAnthropicProvider:
@@ -91,10 +91,10 @@ class TestAnthropicProvider:
         import moot.providers._anthropic as _mod
         from moot.providers._anthropic import AnthropicProvider as _AP
 
-        original = _mod.AsyncAnthropic
+        original = _mod.AsyncAnthropic  # type: ignore[attr-defined]
         try:
-            _mod.AsyncAnthropic = None  # type: ignore[assignment]
+            _mod.AsyncAnthropic = None  # type: ignore[attr-defined]
             with pytest.raises(ImportError):
                 _AP(api_key="test")
         finally:
-            _mod.AsyncAnthropic = original
+            _mod.AsyncAnthropic = original  # type: ignore[attr-defined]
