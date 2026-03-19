@@ -6,13 +6,20 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 from moot._types import Model, Round
+from moot.provider import Provider
 
 
 class Phase(ABC):
     """Base class for deliberation phases."""
 
     @abstractmethod
-    def execute(self, prompt: str, models: list[Model], history: list[Round]) -> Round:
+    async def execute(
+        self,
+        prompt: str,
+        models: list[Model],
+        history: list[Round],
+        providers: dict[str, Provider],
+    ) -> Round:
         """Run this phase and return the resulting round."""
         raise NotImplementedError
 

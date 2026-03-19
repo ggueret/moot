@@ -1,8 +1,12 @@
 """Tests for protocol and phases."""
 
+from __future__ import annotations
+
 import pytest
 
 from moot import Blind, Challenge, Converge, Protocol, Review
+from moot._types import Model, Round
+from moot.provider import Provider
 
 
 class TestPhases:
@@ -27,10 +31,24 @@ class TestPhases:
     def test_converge_defaults(self):
         phase = Converge()
         assert phase.strategy == "scored"
+        assert phase.judge is None
 
     def test_converge_custom(self):
         phase = Converge(strategy="majority-vote")
         assert phase.strategy == "majority-vote"
+
+    def test_converge_with_judge_model(self):
+        phase = Converge(strategy="judge", judge="anthropic/claude-opus-4-6")
+        assert phase.judge == "anthropic/claude-opus-4-6"
+
+    def test_converge_with_custom_callable(self):
+        from moot._types import Verdict
+
+        def my_judge(history: list[Round]) -> Verdict:
+            return Verdict(decision="test", confidence=1.0)
+
+        phase = Converge(strategy="custom", judge=my_judge)
+        assert callable(phase.judge)
 
 
 class TestProtocol:
