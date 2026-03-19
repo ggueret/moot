@@ -21,3 +21,6 @@ htmlcov/
 
 # Review artifacts
 .full-review/
+
+# Worktrees
+.worktrees/
