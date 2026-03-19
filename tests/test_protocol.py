@@ -5,8 +5,7 @@ from __future__ import annotations
 import pytest
 
 from moot import Blind, Challenge, Converge, Protocol, Review
-from moot._types import Model, Round
-from moot.provider import Provider
+from moot._types import Round
 
 
 class TestPhases:

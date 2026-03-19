@@ -1,5 +1,9 @@
 """Tests for prompt templates."""
 
+import json
+
+import pytest
+
 from moot._types import Response, Round
 
 
@@ -115,15 +119,13 @@ class TestParseVerdictJson:
         assert data["decision"] == "X"
 
     def test_missing_field_raises(self):
-        import pytest
         from moot._prompts import parse_verdict_json
         with pytest.raises(ValueError, match="Missing"):
             parse_verdict_json('{"decision": "X"}')
 
     def test_invalid_json_raises(self):
-        import pytest
         from moot._prompts import parse_verdict_json
-        with pytest.raises(Exception):
+        with pytest.raises(json.JSONDecodeError):
             parse_verdict_json("not json at all")
 
     def test_empty_dissents(self):

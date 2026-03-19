@@ -11,6 +11,7 @@ from moot._prompts import parse_verdict_json
 from moot._types import Model, Round, Verdict
 from moot.phases import Blind, Challenge, Converge, Review
 from moot.protocol import Protocol
+from moot.provider import Provider
 
 
 def _default_protocol(
@@ -46,7 +47,7 @@ class Session:
     """
 
     models: list[Model]
-    providers: dict[str, object]
+    providers: dict[str, Provider]
     judge: str | Callable[[list[Round]], Verdict] | None = None
     protocol: Protocol | None = None
 
@@ -91,7 +92,7 @@ class Session:
                 )
 
             round = await phase.execute(
-                prompt, self.models, history, self.providers  # type: ignore[arg-type]
+                prompt, self.models, history, self.providers
             )
             history.append(round)
 
@@ -110,7 +111,7 @@ class Session:
         return Verdict(
             decision=str(data["decision"]),
             confidence=float(data["confidence"]),  # type: ignore[arg-type]
-            dissents=tuple(str(d) for d in data["dissents"]),  # type: ignore[union-attr]
+            dissents=tuple(str(d) for d in data["dissents"]),  # type: ignore[attr-defined]
             trace=trace,
         )
 

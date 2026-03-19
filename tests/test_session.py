@@ -56,6 +56,7 @@ class TestSessionDefaultProtocolWithJudge:
             providers={"prov": provider},
             judge="prov/judge",
         )
+        assert session.protocol is not None
         converge = session.protocol.phases[-1]
         assert isinstance(converge, Converge)
         assert converge.strategy == "judge"
@@ -70,6 +71,7 @@ class TestSessionDefaultProtocolWithJudge:
             providers={"prov": provider},
             judge=my_judge,
         )
+        assert session.protocol is not None
         converge = session.protocol.phases[-1]
         assert isinstance(converge, Converge)
         assert converge.strategy == "custom"
@@ -80,6 +82,7 @@ class TestSessionDefaultProtocolWithJudge:
             models=[Model("prov/m1")],
             providers={"prov": provider},
         )
+        assert session.protocol is not None
         converge = session.protocol.phases[-1]
         assert isinstance(converge, Converge)
         assert converge.strategy == "scored"

@@ -18,7 +18,7 @@ class TestModel:
 
     def test_custom_provider(self):
         class FakeProvider:
-            def complete(self, prompt: str, model: str) -> str:
+            async def complete(self, prompt: str, model: str) -> str:
                 return "ok"
 
         m = Model("custom/model", provider=FakeProvider())

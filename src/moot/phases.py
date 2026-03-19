@@ -8,7 +8,13 @@ import random
 from collections.abc import Callable
 from typing import Literal
 
-from moot._prompts import challenger_prompt, converge_prompt, defender_prompt, review_prompt, vote_prompt
+from moot._prompts import (
+    challenger_prompt,
+    converge_prompt,
+    defender_prompt,
+    review_prompt,
+    vote_prompt,
+)
 from moot._types import Model, Response, Round, Verdict
 from moot.protocol import Phase
 from moot.provider import Provider
@@ -40,7 +46,7 @@ class Blind(Phase):
             stage="blind",
             responses=tuple(
                 Response(model_id=m.id, content=text)
-                for m, text in zip(models, results)
+                for m, text in zip(models, results, strict=True)
             ),
         )
 
@@ -65,7 +71,7 @@ class Review(Phase):
             stage="review",
             responses=tuple(
                 Response(model_id=m.id, content=text)
-                for m, text in zip(models, results)
+                for m, text in zip(models, results, strict=True)
             ),
         )
 
@@ -106,13 +112,14 @@ class Challenge(Phase):
             defend_text = defender_prompt(challenger_response)
             defend_tasks = [_call_model(m, defend_text, providers) for m in defenders]
             defend_results = await asyncio.gather(*defend_tasks)
-            for m, text in zip(defenders, defend_results):
+            for m, text in zip(defenders, defend_results, strict=True):
                 all_responses.append(Response(model_id=m.id, content=text))
             round_responses = tuple(
                 Response(model_id=m.id, content=challenger_response if m is challenger_model else text)
                 for m, text in zip(
-                    [challenger_model] + defenders,
-                    [challenger_response] + list(defend_results),
+                    [challenger_model, *defenders],
+                    [challenger_response, *defend_results],
+                    strict=True,
                 )
             )
             working_history.append(Round(stage="challenge", responses=round_responses))
@@ -171,7 +178,7 @@ class Converge(Phase):
                 stage="converge",
                 responses=tuple(
                     Response(model_id=m.id, content=text)
-                    for m, text in zip(models, results)
+                    for m, text in zip(models, results, strict=True)
                 ),
             )
         # scored or judge

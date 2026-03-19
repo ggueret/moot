@@ -99,7 +99,7 @@ class TestReview:
         from moot.phases import Review
         provider = FakeProvider(default="critique")
         models = [Model("prov/m1")]
-        with pytest.raises(ValueError, match="[Bb]lind"):
+        with pytest.raises(ValueError, match=r"[Bb]lind"):
             await Review().execute("Q?", models, [], {"prov": provider})
 
 
@@ -160,7 +160,7 @@ class TestChallenge:
         provider = FakeProvider(default="response")
         models = [Model("prov/m1")]
         blind = Round(stage="blind", responses=(Response(model_id="prov/m1", content="A1"),))
-        with pytest.raises(ValueError, match="[Aa]t least"):
+        with pytest.raises(ValueError, match=r"[Aa]t least"):
             await Challenge().execute("Q?", models, [blind], {"prov": provider})
 
 
@@ -189,8 +189,8 @@ class TestConverge:
             Response(model_id="prov/m1", content="A1"),
             Response(model_id="prov/m2", content="A2"),
         ))
-        round = await Converge(strategy="judge", judge="prov/judge-model").execute(
-            "Q?", models + [judge_model], [blind], {"prov": provider}
+        await Converge(strategy="judge", judge="prov/judge-model").execute(
+            "Q?", [*models, judge_model], [blind], {"prov": provider}
         )
         assert provider.calls[0][1] == "judge-model"
 
