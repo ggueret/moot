@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import asyncio
+import json
+import random
 from collections.abc import Callable
 from typing import Literal
 
+from moot._prompts import challenger_prompt, converge_prompt, defender_prompt, review_prompt, vote_prompt
 from moot._types import Model, Response, Round, Verdict
 from moot.protocol import Phase
 from moot.provider import Provider
@@ -52,7 +55,19 @@ class Review(Phase):
         history: list[Round],
         providers: dict[str, Provider],
     ) -> Round:
-        raise NotImplementedError
+        blind_round = next((r for r in history if r.stage == "blind"), None)
+        if blind_round is None:
+            raise ValueError("Blind round not found in history")
+        review_text = review_prompt(prompt, blind_round.responses)
+        tasks = [_call_model(m, review_text, providers) for m in models]
+        results = await asyncio.gather(*tasks)
+        return Round(
+            stage="review",
+            responses=tuple(
+                Response(model_id=m.id, content=text)
+                for m, text in zip(models, results)
+            ),
+        )
 
 
 class Challenge(Phase):

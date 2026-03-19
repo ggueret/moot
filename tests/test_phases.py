@@ -47,3 +47,55 @@ class TestBlind:
         models = [Model("custom", provider=inline)]
         round = await Blind().execute("Q?", models, [], {})
         assert round.responses[0].content == "inline answer"
+
+
+class TestReview:
+    async def test_returns_review_round(self):
+        from moot.phases import Review
+        provider = FakeProvider(default="critique")
+        models = [Model("prov/m1"), Model("prov/m2")]
+        blind = Round(
+            stage="blind",
+            responses=(
+                Response(model_id="prov/m1", content="Answer 1"),
+                Response(model_id="prov/m2", content="Answer 2"),
+            ),
+        )
+        round = await Review().execute("Q?", models, [blind], {"prov": provider})
+        assert round.stage == "review"
+        assert len(round.responses) == 2
+
+    async def test_prompt_includes_blind_responses(self):
+        from moot.phases import Review
+        provider = FakeProvider(default="critique")
+        models = [Model("prov/m1"), Model("prov/m2")]
+        blind = Round(
+            stage="blind",
+            responses=(
+                Response(model_id="prov/m1", content="Answer 1"),
+                Response(model_id="prov/m2", content="Answer 2"),
+            ),
+        )
+        await Review().execute("Q?", models, [blind], {"prov": provider})
+        prompt_sent = provider.calls[0][0]
+        assert "Answer 1" in prompt_sent
+        assert "Answer 2" in prompt_sent
+
+    async def test_prompt_has_anti_conformity(self):
+        from moot.phases import Review
+        provider = FakeProvider(default="critique")
+        models = [Model("prov/m1")]
+        blind = Round(
+            stage="blind",
+            responses=(Response(model_id="prov/m1", content="X"),),
+        )
+        await Review().execute("Q?", models, [blind], {"prov": provider})
+        prompt_sent = provider.calls[0][0]
+        assert "Do not seek agreement" in prompt_sent
+
+    async def test_requires_blind_round_in_history(self):
+        from moot.phases import Review
+        provider = FakeProvider(default="critique")
+        models = [Model("prov/m1")]
+        with pytest.raises(ValueError, match="[Bb]lind"):
+            await Review().execute("Q?", models, [], {"prov": provider})
