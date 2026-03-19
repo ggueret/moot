@@ -89,7 +89,34 @@ class Challenge(Phase):
         history: list[Round],
         providers: dict[str, Provider],
     ) -> Round:
-        raise NotImplementedError
+        if len(models) < 2:
+            raise ValueError("At least two models are required for Challenge phase")
+        working_history = list(history)
+        all_responses: list[Response] = []
+        for i in range(self.rounds):
+            if self.challenger == "rotating":
+                challenger_idx = i % len(models)
+            else:
+                challenger_idx = random.randrange(len(models))
+            challenger_model = models[challenger_idx]
+            defenders = [m for j, m in enumerate(models) if j != challenger_idx]
+            challenge_text = challenger_prompt(prompt, working_history)
+            challenger_response = await _call_model(challenger_model, challenge_text, providers)
+            all_responses.append(Response(model_id=challenger_model.id, content=challenger_response))
+            defend_text = defender_prompt(challenger_response)
+            defend_tasks = [_call_model(m, defend_text, providers) for m in defenders]
+            defend_results = await asyncio.gather(*defend_tasks)
+            for m, text in zip(defenders, defend_results):
+                all_responses.append(Response(model_id=m.id, content=text))
+            round_responses = tuple(
+                Response(model_id=m.id, content=challenger_response if m is challenger_model else text)
+                for m, text in zip(
+                    [challenger_model] + defenders,
+                    [challenger_response] + list(defend_results),
+                )
+            )
+            working_history.append(Round(stage="challenge", responses=round_responses))
+        return Round(stage="challenge", responses=tuple(all_responses))
 
 
 class Converge(Phase):

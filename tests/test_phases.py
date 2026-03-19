@@ -99,3 +99,64 @@ class TestReview:
         models = [Model("prov/m1")]
         with pytest.raises(ValueError, match="[Bb]lind"):
             await Review().execute("Q?", models, [], {"prov": provider})
+
+
+class TestChallenge:
+    async def test_returns_challenge_round(self):
+        from moot.phases import Challenge
+        provider = FakeProvider(default="argument")
+        models = [Model("prov/m1"), Model("prov/m2"), Model("prov/m3")]
+        blind = Round(stage="blind", responses=(
+            Response(model_id="prov/m1", content="A1"),
+            Response(model_id="prov/m2", content="A2"),
+            Response(model_id="prov/m3", content="A3"),
+        ))
+        round = await Challenge().execute("Q?", models, [blind], {"prov": provider})
+        assert round.stage == "challenge"
+
+    async def test_rotating_challenger_selects_first_model(self):
+        from moot.phases import Challenge
+        provider = FakeProvider(default="response")
+        models = [Model("prov/m1"), Model("prov/m2"), Model("prov/m3")]
+        blind = Round(stage="blind", responses=(
+            Response(model_id="prov/m1", content="A1"),
+            Response(model_id="prov/m2", content="A2"),
+            Response(model_id="prov/m3", content="A3"),
+        ))
+        await Challenge(rounds=1, challenger="rotating").execute("Q?", models, [blind], {"prov": provider})
+        called_models = [call[1] for call in provider.calls]
+        assert called_models[0] == "m1"
+
+    async def test_defenders_respond_to_challenger(self):
+        from moot.phases import Challenge
+        provider = FakeProvider(responses={"m1": "I challenge!", "m2": "I defend", "m3": "I concede"})
+        models = [Model("prov/m1"), Model("prov/m2"), Model("prov/m3")]
+        blind = Round(stage="blind", responses=(
+            Response(model_id="prov/m1", content="A1"),
+            Response(model_id="prov/m2", content="A2"),
+            Response(model_id="prov/m3", content="A3"),
+        ))
+        await Challenge(rounds=1, challenger="rotating").execute("Q?", models, [blind], {"prov": provider})
+        assert len(provider.calls) >= 2
+        defender_prompts = [call[0] for call in provider.calls[1:]]
+        for p in defender_prompts:
+            assert "I challenge!" in p
+
+    async def test_multiple_rounds(self):
+        from moot.phases import Challenge
+        provider = FakeProvider(default="response")
+        models = [Model("prov/m1"), Model("prov/m2")]
+        blind = Round(stage="blind", responses=(
+            Response(model_id="prov/m1", content="A1"),
+            Response(model_id="prov/m2", content="A2"),
+        ))
+        await Challenge(rounds=2, challenger="rotating").execute("Q?", models, [blind], {"prov": provider})
+        assert len(provider.calls) == 4
+
+    async def test_requires_at_least_two_models(self):
+        from moot.phases import Challenge
+        provider = FakeProvider(default="response")
+        models = [Model("prov/m1")]
+        blind = Round(stage="blind", responses=(Response(model_id="prov/m1", content="A1"),))
+        with pytest.raises(ValueError, match="[Aa]t least"):
+            await Challenge().execute("Q?", models, [blind], {"prov": provider})
