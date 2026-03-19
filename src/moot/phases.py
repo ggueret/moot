@@ -2,12 +2,20 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Callable
 from typing import Literal
 
-from moot._types import Model, Round, Verdict
+from moot._types import Model, Response, Round, Verdict
 from moot.protocol import Phase
 from moot.provider import Provider
+
+
+async def _call_model(model: Model, prompt: str, providers: dict[str, Provider]) -> str:
+    """Resolve a model's provider and call complete()."""
+    if model.provider is not None:
+        return await model.provider.complete(prompt, model.model_name)
+    return await providers[model.provider_name].complete(prompt, model.model_name)
 
 ChallengerStrategy = Literal["rotating", "random"]
 ConvergeStrategy = Literal["scored", "judge", "majority-vote", "unanimous", "custom"]
@@ -23,7 +31,15 @@ class Blind(Phase):
         history: list[Round],
         providers: dict[str, Provider],
     ) -> Round:
-        raise NotImplementedError
+        tasks = [_call_model(m, prompt, providers) for m in models]
+        results = await asyncio.gather(*tasks)
+        return Round(
+            stage="blind",
+            responses=tuple(
+                Response(model_id=m.id, content=text)
+                for m, text in zip(models, results)
+            ),
+        )
 
 
 class Review(Phase):
