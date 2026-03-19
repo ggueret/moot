@@ -24,6 +24,10 @@ classifiers = [
 ]
 dependencies = []
 
+[project.optional-dependencies]
+openai = ["openai>=1.0.0"]
+anthropic = ["anthropic>=0.40.0"]
+
 [project.urls]
 Homepage = "https://github.com/ggueret/moot"
 Repository = "https://github.com/ggueret/moot.git"
